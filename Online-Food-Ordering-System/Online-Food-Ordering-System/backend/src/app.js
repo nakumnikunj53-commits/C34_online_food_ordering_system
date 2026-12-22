@@ -1,0 +1,24 @@
+import express from "express";
+import cors from "cors";
+import morgan from "morgan";
+import authRoutes from "./routes/auth.js";
+import foodRoutes from "./routes/foods.js";
+import categoryRoutes from "./routes/categories.js";
+import orderRoutes from "./routes/orders.js";
+import userRoutes from "./routes/users.js";
+import { notFound, errorHandler } from "./middleware/errors.js";
+import { config } from "./config.js";
+
+const app = express();
+app.use(cors({ origin: config.clientUrl.split(",").map(s => s.trim()), credentials: true }));
+app.use(express.json({ limit: "1mb" }));
+app.use(morgan("dev"));
+app.get("/api/health", (req, res) => res.json({ status: "ok", message: "Food Ordering API is running." }));
+app.use("/api/auth", authRoutes);
+app.use("/api/foods", foodRoutes);
+app.use("/api/categories", categoryRoutes);
+app.use("/api/orders", orderRoutes);
+app.use("/api/users", userRoutes);
+app.use(notFound);
+app.use(errorHandler);
+export default app;
